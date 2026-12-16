@@ -225,9 +225,11 @@
         <div class="wq-col">
           <span class="wq" data-b="aqi" hidden></span>
           <span class="wq" data-b="uv" hidden></span>
+          <span class="wq" data-b="wrain" hidden></span>
         </div>
       </div>
-      <div class="sub desk-wmeta" data-b="wmeta">&nbsp;</div>
+      <!-- wmetaBc drops the day's rain % while a rain alert shows (it moves to wrain above), leaving room for the bottom-right alert badge -->
+      <div class="sub desk-wmeta" data-b="wmetaBc">&nbsp;</div>
     </section>
 
     <section class="card mcard desk-media" data-b="mediaCard" style="--k: var(--white)">

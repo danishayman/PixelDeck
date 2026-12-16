@@ -64,7 +64,7 @@
     fillSeg("sec", (d.getSeconds() + 1) / 60);
     each("ampm", (e) => { e.hidden = h24; e.textContent = ampm; });
     txt("date", `${DAYS[d.getDay()]} ${pad(d.getDate())} ${MONS[d.getMonth()]}`);
-    txt("dateLong", `${DAYS_LONG[d.getDay()]} ${pad(d.getDate())} ${MONS[d.getMonth()]}${h24 ? "" : " · " + ampm}`);
+    txt("dateLong", `${DAYS[d.getDay()]} ${pad(d.getDate())} ${MONS[d.getMonth()]}${h24 ? "" : " · " + ampm}`);
     renderWeek(d);
     $("saverClock").textContent = `${hh}:${pad(d.getMinutes())}`;
   }
@@ -217,6 +217,7 @@
       each("walert", (e) => { e.hidden = true; });
       each("aqi", (e) => { e.hidden = true; });
       each("uv", (e) => { e.hidden = true; });
+      each("wrain", (e) => { e.hidden = true; });
       txt("wmeta", "\u00a0");
       return;
     }
@@ -238,6 +239,12 @@
     });
     // The big clock's weather row is narrow: drop the day's rain % while an alert shows.
     txt("wmetaBc", (a ? parts.slice(0, 1) : parts).join(" · ") || "\u00a0");
+    // Desk layout: while the alert badge covers the end of that line, the rain %
+    // moves up beside AQI and UV instead of disappearing.
+    each("wrain", (e) => {
+      e.hidden = !a || w.rain == null;
+      if (!e.hidden) e.textContent = `rain ${w.rain}%`;
+    });
     // Air quality (US AQI): orange from 101 (unhealthy for sensitive groups), red from 151.
     each("aqi", (e) => {
       e.hidden = w.aqi == null;

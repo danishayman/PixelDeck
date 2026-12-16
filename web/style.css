@@ -75,10 +75,21 @@ html, body {
 .tag.warm { background: var(--warm); }
 
 /* a row of tags along a card's top edge (big clock: date, next event, phone) */
-.tagbar { position: absolute; top: -1px; left: -1px; right: -1px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.tagbar .tag { position: static; flex: none; }
+/* Three columns with equal-width sides, so the middle (event) tag stays dead centre whatever
+   the date and phone tags say. --side is the width of both side tags: room for the longest
+   text either can show ("PHONE 100% 31°C": 15 monospace chars x the 9px font + 13px padding),
+   so the date and phone tags match each other and a long event truncates rather than pushing
+   itself off centre. */
+.tagbar {
+  --side: 148px;
+  position: absolute; top: -1px; left: -1px; right: -1px;
+  display: grid; grid-template-columns: minmax(var(--side), 1fr) minmax(0, auto) minmax(var(--side), 1fr);
+  align-items: start; gap: 8px;
+}
+.tagbar .tag { position: static; grid-column: 1; justify-self: start; min-width: var(--side); text-align: center; }
+.tagbar .tag:last-child { grid-column: 3; justify-self: end; }
 /* next calendar event: white, orange when it starts within 15 min, lime while it's on */
-.tagbar .tag.ev { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; background: var(--white); }
+.tagbar .tag.ev { grid-column: 2; justify-self: center; min-width: 0; text-align: left; max-width: 100%; overflow: hidden; text-overflow: ellipsis; background: var(--white); }
 .tag.ev[data-state="soon"] { background: var(--warm); }
 .tag.ev[data-state="now"] { background: var(--lime); }
 .evline { font-size: 19px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
@@ -248,8 +259,15 @@ html, body {
 /* ===================== layout: desk ===================== */
 .board[data-layout="desk"] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-  grid-template-rows: minmax(0, 1fr) 116px;
+  grid-template-rows: minmax(0, 1fr) 132px;
   gap: 14px;
+}
+
+/* Corner badges on the two bottom cards: bigger than the shared 9px tag */
+.desk-weather .tag,
+.desk-media .tag {
+  font-size: 12px;
+  padding: 5px 9px 6px 8px;
 }
 
 .desk-clock {
@@ -261,14 +279,17 @@ html, body {
 }
 
 /* Tagbar: make the date and tags bigger! */
+.desk-clock .tagbar {
+  --side: 216px;  /* 15 chars x 13px + 21px padding, see .tagbar */
+}
 .desk-clock .tagbar .tag {
-  font-size: 11px;
-  padding: 5px 10px 6px 9px;
+  font-size: 13px;
+  padding: 6px 11px 7px 10px;
 }
 
 /* Clock digits: HUGE and crisp */
 .desk-clock .bigtime {
-  margin: auto 0;
+  margin: auto 0 0;  /* sit low, just above the seconds bar */
   padding-top: 10px;
   font-size: 112px;
   line-height: 1;
@@ -284,20 +305,22 @@ html, body {
   height: 12px;
 }
 .desk-clock .ss {
-  font-size: 15px;
-  width: 32px;
+  font-size: 18px;
+  width: 38px;
 }
 
 /* When prayer times (solat) are shown: */
 .desk-clock:has(.solat:not([hidden])) {
-  gap: 8px;
+  gap: 6px;
   padding-top: 26px;
   padding-bottom: 10px;
 }
 .desk-clock:has(.solat:not([hidden])) .bigtime {
   font-size: 96px;
   padding-top: 2px;
-  margin: 0;
+  /* Free space goes above, and the negative bottom margin eats the empty band
+     under the glyphs, so the digits sit low and clear of the top badges. */
+  margin: auto 0 -8px;
 }
 .desk-clock:has(.solat:not([hidden])) .week {
   display: none;
@@ -323,14 +346,14 @@ html, body {
 }
 .desk-clock .solat b {
   font-family: "PS2P", "DotGothic", monospace;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: normal;
   line-height: 1;
   letter-spacing: 0.5px;
 }
 .desk-clock .solat span {
-  font-size: 28px;
-  line-height: 25px;
+  font-size: 32px;
+  line-height: 28px;
 }
 .desk-clock .solat i.now {
   border-color: var(--islamic);
@@ -341,10 +364,22 @@ html, body {
 /* Weather card: on the left of media player */
 .desk-weather {
   grid-column: 1;
-  padding: 22px 14px 10px;
+  padding: 28px 14px 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+}
+/* Rain alert badge: bottom-right corner instead of the shared top-right */
+.desk-weather .walert {
+  top: auto;
+  bottom: -1px;
+}
+.desk-weather .wq-col {
+  gap: 2px;  /* room for a third line (rain %) */
+}
+.desk-weather .wq-col .wq {
+  font-size: 22px;
+  line-height: 20px;
 }
 .desk-weather .wrow {
   display: flex;
@@ -366,8 +401,8 @@ html, body {
   color: var(--ink);
 }
 .desk-weather .desk-wlabel {
-  font-size: 24px;
-  line-height: 22px;
+  font-size: 27px;
+  line-height: 24px;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
@@ -377,8 +412,8 @@ html, body {
 }
 .desk-weather .desk-wmeta {
   margin-top: 4px;
-  font-size: 19px;
-  line-height: 18px;
+  font-size: 22px;
+  line-height: 20px;
   color: var(--mute);
   white-space: nowrap;
   overflow: hidden;
@@ -390,8 +425,8 @@ html, body {
   grid-column: 2;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 18px 14px 10px;
+  gap: 9px;  /* tight, so "nothing playing" fits at the bigger title size */
+  padding: 26px 14px 10px;
 }
 .desk-media .art {
   width: 58px;
@@ -407,12 +442,12 @@ html, body {
   min-width: 0;
 }
 .desk-media .mtitle {
-  font-size: 28px;
-  line-height: 24px;
+  font-size: 32px;
+  line-height: 28px;
 }
 .desk-media .sub {
-  font-size: 19px;
-  line-height: 18px;
+  font-size: 22px;
+  line-height: 20px;
 }
 .desk-media .segs.small {
   height: 7px;

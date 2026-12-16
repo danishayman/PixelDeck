@@ -15,16 +15,18 @@ from . import config as C
 log = logging.getLogger("solat")
 
 API = "https://www.e-solat.gov.my/index.php"
+# e-Solat writes months in Malay ("16-Dis-2026"); accept English too in case that changes.
 MONTHS = {m: i for i, m in enumerate(
-    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+MONTHS.update({"mac": 3, "mei": 5, "ogo": 8, "okt": 10, "dis": 12})
 # e-Solat field -> key sent to the page (syuruk = sunrise, when Subuh/Fajr time ends)
 PRAYERS = {"fajr": "subuh", "syuruk": "syuruk", "dhuhr": "zohor", "asr": "asar", "maghrib": "maghrib", "isha": "isyak"}
 
 
 def _iso(d: str) -> str:
-    """'06-Nov-2026' -> '2026-11-06' (no locale-dependent parsing)."""
+    """'06-Nov-2026' / '16-Dis-2026' -> ISO date (no locale-dependent parsing)."""
     day, mon, year = d.split("-")
-    return date(int(year), MONTHS[mon[:3].title()], int(day)).isoformat()
+    return date(int(year), MONTHS[mon[:3].lower()], int(day)).isoformat()
 
 
 class Solat:

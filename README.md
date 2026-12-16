@@ -122,6 +122,7 @@ All settings and their defaults are in [`agent/config.py`](agent/config.py).
 - **Phone says "PC offline"**: run `adb devices` and check the phone shows as `device`, then look in `logs\agent.log`.
 - **Nothing on port 8765**: run `.\scripts\restart-agent.ps1`, or `.\.venv\Scripts\python.exe -m agent` to see errors. For the second one, first run `Disable-ScheduledTask 'PixelDeck Agent'`, or the watchdog may start the background agent in the meantime. Run `Enable-ScheduledTask 'PixelDeck Agent'` when you're done.
 - **Weather error**: check `city` in `config.json`.
+- **Phone not found after the PC was shut down, until you replug it**: many motherboards keep the USB ports powered while the PC is off. The phone never sees the cable go away, so when the PC starts again it doesn't reconnect. In your BIOS, turn on **ErP** (or turn off **USB power in S4/S5**, sometimes called "Deep Sleep" or "Charging USB when off"). Then the ports go dead when the PC is off, and starting the PC works like plugging the phone in. A restart isn't affected, only a full shutdown. If your BIOS has no such setting, run `.\scripts\install-usb-reset.ps1` (asks for admin). After each boot, if the phone hasn't shown up within about 2 minutes, it restarts the phone's USB hub, then if needed the USB controller. Other devices on that controller (for example a USB Bluetooth adapter or sound card) drop out for a few seconds. It may not help on every board, because it can't cut power to the port. It logs to `C:\ProgramData\PixelDeck\usb-reset.log`. Remove it with `.\scripts\uninstall-usb-reset.ps1`.
 
 <details>
 <summary><b>Optional: CPU temperature</b></summary>
@@ -148,7 +149,7 @@ Start-Process powershell -Verb RunAs -ArgumentList "-ExecutionPolicy Bypass -Fil
 <details>
 <summary><b>Uninstall</b></summary>
 
-1. Run `.\scripts\uninstall-autostart.ps1`. The agent stops for good the next time you sign out.
+1. Run `.\scripts\uninstall-autostart.ps1`. The agent stops for good the next time you sign out. If you installed the USB reset fallback, also run `.\scripts\uninstall-usb-reset.ps1`.
 2. On the phone, long-press **PixelDeck** → Uninstall.
 3. Delete the project folder.
 
